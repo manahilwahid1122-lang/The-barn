@@ -33,6 +33,10 @@ button:active{transform:scale(.92);background:#f6dce2}
 #load{background:radial-gradient(120% 38% at 10% 104%,#2f5540 60%,#0000 61%),radial-gradient(120% 32% at 95% 102%,#3d6a48 60%,#0000 61%),linear-gradient(#5b5f9e,#c58bb0 55%,#f6c6a0 78%,#f9dcae)}
 #petals b{position:absolute;width:6px;height:6px;border-radius:50%;background:#f6ff9a;box-shadow:0 0 10px 4px #e4ff6a99;animation:drift ease-in-out infinite;text-shadow:none}
 @keyframes drift{0%,100%{opacity:.15;transform:translate(0,0)}50%{opacity:1;transform:translate(18px,-26px)}}#retry{display:none}
+#intro{position:fixed;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;background:linear-gradient(#5b5f9e,#c58bb0 55%,#f9dcae);padding:18px 14px;box-sizing:border-box}
+.sheet{max-width:420px;margin:auto;background:#fffaf0;border:1px solid #c99aa6;outline:5px solid #fffaf0;border-radius:14px;padding:14px 18px;text-align:center;color:#5b3f4a;font:italic 600 18px/1.4 'Cormorant Garamond',serif;box-shadow:0 12px 40px #0005}.sheet p{margin:0 0 12px}
+#exit{position:fixed;z-index:2;right:10px;top:calc(10px + env(safe-area-inset-top));font-size:14px;padding:3px 11px;opacity:.9}
+#bye{display:none;position:fixed;inset:0;z-index:9;background:#1b1230cc}#bye .card2{display:block;top:35%}#back{display:none}
 </style></head><body>
 <button id="lie">☾ Lie with the cows</button><div id="veil"></div>
 <div id="pad"><i></i></div>
@@ -43,8 +47,11 @@ button:active{transform:scale(.92);background:#f6dce2}
 <div id="note" class="card2"><p id="ntitle"></p><button id="nopen">Open ♡</button></div>
 <div id="letter"><div class="env"><div class="flap"></div><div class="paper"><span>✿</span><p id="msg"></p><button id="close">Close</button></div><div class="pocket">♥</div></div></div>
 <div class="menu" id="sm"><button id="dusk">Make it sunset</button><button id="time">Make it nighttime</button></div>
+<div id="intro"><div class="sheet"><p>I hope I'm with you when you get this so I can tell you about all the little details and features. If I'm with you, you can skip this, but if I'm not, here are a few things you should know.</p><p>Make sure to walk all the way around and explore. It's pretty, and I don't think you'll get bored. Maybe you'll think it's childish, but you're the baby, right? I hope you love it.</p><p>There are 3 cows. You can tap on any cow and it'll come to you. You can also tap on them to explore all the different features and things you can do with them. Take lots of pictures!</p><p>Tap on the sky and you'll find two new things. And when it's night, make sure to lie down with the cows and look at the sky. There'll be something special waiting for you.</p><p>Don't rush through it. Take your time exploring everything because I've hidden little things here and there for you to find. And if you discover something I didn't tell you about, consider it a little surprise from me.</p><p>And if you don't understand anything or don't like anything, just let me know and I'll change it all. I really hope you enjoy exploring this little place I've made for you.</p><button id="enter">Continue ♡</button></div></div>
+<button id="exit">Exit the barn</button><div id="bye"><div class="card2"><p>The cows and I will miss you. Don't keep us waiting too long, okay?</p><button id="back">Come back in ♡</button></div></div>
 <div id="load"><div id="petals"></div><div class="card"><div class="cow">🐮</div><h1>The Barn</h1><p>a little meadow, made just for you ♡</p><div class="bar"><i id="fill"></i></div><div id="pct">0%</div><button id="retry" onclick="location.reload()">Try again</button></div></div>
 <script>window.fail=()=>{const r=document.getElementById("retry");if(r)r.style.display="inline-block";};setTimeout(window.fail,45000);addEventListener("error",e=>{if(e.target.tagName=="SCRIPT")window.fail();},true);</script>
+<script>window.introClosed=new Promise(r=>addEventListener("DOMContentLoaded",()=>document.getElementById("enter").onclick=()=>{document.getElementById("intro").remove();r();}));</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -77,12 +84,12 @@ c+=(1.-n)*vec3(.35,.18,.08)*exp(-y*7.);c+=(1.-n)*vec3(.3,.2,.08)*pow(max(dot(p,n
 const noise=(x,z)=>Math.sin(x*.07)*Math.cos(z*.09)+.5*Math.sin(x*.19+z*.13);
 const H=(x,z)=>{const d=ss(Math.hypot(x,z+4),28,44);return -Math.max(0,3-z)*.11*(1-d)-12*d+noise(x,z)*d*1.2;};
 let pct=0;const mgr=new T.LoadingManager();mgr.onProgress=(u,a,b)=>{pct=Math.max(pct,Math.min(99,Math.round(a/Math.max(b,24)*100)));$('pct').textContent=pct+'%';$('fill').style.width=pct+'%';};
-const gtex=new T.TextureLoader(mgr).load('ground.jpg');gtex.colorSpace=T.SRGBColorSpace;gtex.wrapS=gtex.wrapT=T.RepeatWrapping;gtex.repeat.set(42,42);
+const gtex=new T.TextureLoader(mgr).load('assets/ground.jpg');gtex.colorSpace=T.SRGBColorSpace;gtex.wrapS=gtex.wrapT=T.RepeatWrapping;gtex.repeat.set(42,42);
 const land=new T.PlaneGeometry(90,90,90,90).rotateX(-Math.PI/2);{const p=land.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));land.computeVertexNormals();}
 const ground=new T.Mesh(land,new T.MeshLambertMaterial({map:gtex}));ground.receiveShadow=true;scene.add(ground);
 
 /* the valley photo, wrapped all the way round (mirrored so the joins match) */
-const bt=new T.TextureLoader(mgr).load('backdrop.webp');bt.colorSpace=T.SRGBColorSpace;bt.wrapS=T.MirroredRepeatWrapping;bt.repeat.x=6;bt.offset.x=.5;bt.anisotropy=8;
+const bt=new T.TextureLoader(mgr).load('assets/backdrop.webp');bt.colorSpace=T.SRGBColorSpace;bt.wrapS=T.MirroredRepeatWrapping;bt.repeat.x=6;bt.offset.x=.5;bt.anisotropy=8;
 const hpx=209.4/720,top=1.65+(635-300)*hpx,ht=545*hpx;
 const back=new T.Mesh(new T.CylinderGeometry(200,200,ht,96,1,true),new T.MeshBasicMaterial({map:bt,side:T.BackSide,transparent:true,depthWrite:false,fog:false,toneMapped:false}));
 back.position.y=top-ht/2;back.renderOrder=-1;scene.add(back);
@@ -104,7 +111,7 @@ scatter(merge(petals),new T.MeshLambertMaterial({side:T.DoubleSide}),900,(o,i,m)
 
 /* models */
 const gl=new GLTFLoader(mgr).setMeshoptDecoder(MeshoptDecoder);
-const [c1,c2,cf,arms,cabin,fence]=await Promise.all(['cow1','cow2','calf','arms','cabin','fence'].map(n=>{const get=()=>gl.loadAsync(`${n}.glb`);return get().catch(get).catch(e=>{window.fail();throw e;}).then(g=>g.scene);}));
+const [c1,c2,cf,arms,cabin,fence]=await Promise.all(['cow1','cow2','calf','arms','cabin','fence'].map(n=>{const get=()=>gl.loadAsync(`assets/${n}.glb`);return get().catch(get).catch(e=>{window.fail();throw e;}).then(g=>g.scene);}));
 const shade=o=>o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});
 function fit(o,h){const b=new T.Box3().setFromObject(o),s=h/(b.max.y-b.min.y),c=b.getCenter(V()),g=new T.Group();o.position.set(-c.x,-b.min.y,-c.z);const k=new T.Group();k.add(o);k.scale.setScalar(s);g.add(k);shade(g);scene.add(g);return g;}
 const house=fit(cabin,6.2);house.position.set(-6,H(-6,-14)-.8,-14);house.rotation.y=.55;
@@ -124,7 +131,7 @@ for(let i=0;i<4;i++){const [ax,az]=corners[i],[bx,bz]=corners[i+1],len=Math.hypo
 for(let j=0;j<n;j++){const s=seg.clone(),f=(j+.5)/n;s.position.set(lerp(ax,bx,f),H(lerp(ax,bx,f),lerp(az,bz,f)),lerp(az,bz,f));s.rotation.y=-Math.atan2(bz-az,bx-ax);s.scale.x=len/n/1.73;scene.add(s);}}
 
 const blossom=[];
-{const ct=new T.TextureLoader(mgr).load('cherry.png',t=>blossom.forEach(q=>q.scale.x=q.scale.y*t.image.width/t.image.height));ct.colorSpace=T.SRGBColorSpace;
+{const ct=new T.TextureLoader(mgr).load('assets/cherry.png',t=>blossom.forEach(q=>q.scale.x=q.scale.y*t.image.width/t.image.height));ct.colorSpace=T.SRGBColorSpace;
 const m=new T.MeshLambertMaterial({map:ct,alphaTest:.35,side:T.DoubleSide,emissive:0x553040,emissiveMap:ct}),g=new T.PlaneGeometry(1,1).translate(0,.5,0);
 for(const [x,z,h] of [[-17,-20,7],[17,-12,6.5],[16,-25,8],[-18,2,6],[18,7,5.5],[7,-26,6.5],[-1,-28,6],[11,-24,5.5]])for(let i=0;i<3;i++){const q=new T.Mesh(g,m);q.position.set(x,H(x,z)-.2,z);q.rotation.y=i*1.047;q.scale.setScalar(h);blossom.push(q);scene.add(q);}}
 
@@ -155,6 +162,9 @@ if(lying){back0=me.clone();from=me.clone();walkT=Math.max(3,(from.distanceTo(VIA
 else{glow.intensity=0;cam.fov=68;cam.updateProjectionMatrix();me.copy(back0);pitch=-.08;cam.position.copy(me);}
 $('lie').textContent=lying?'Get up':'☾ Lie with the cows';$('pad').style.display=lying?'none':'block';}
 $('lie').onclick=lieDown;
+$('exit').onclick=()=>{menu();$('bye').style.display='block';setTimeout(()=>{if(parent!==window)parent.postMessage('exit-barn','*');else if(history.length>1&&document.referrer)history.back();else $('back').style.display='inline-block';},4000);};
+$('back').onclick=()=>{$('bye').style.display='none';$('back').style.display='none';};
+addEventListener('message',e=>{if(e.data==='enter-barn'){$('bye').style.display='none';}});
 function evening(t,dt){const el=.42-.1*dusk,az=.09;sunDisc.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).multiplyScalar(185);sunDisc.material.opacity=dusk*(1-night);
 $('lie').style.display=(lying||(goal&&cows.every(c=>c.sleep>.7)))?'block':'none';writers.visible=false;if(!lying)return;lieT+=dt;
 const w=ss(lieT,0,walkT),down=ss(lieT,walkT,walkT+3);if(w<.75)me.lerpVectors(from,VIA,w/.75);else me.lerpVectors(VIA,spot0,(w-.75)/.25);me.y=H(me.x,me.z)+lerp(1.65,.98,down)+Math.sin(lieT*7)*.035*(1-down)*(w<.99?1:0);
@@ -178,13 +188,13 @@ let naming=0;$('name').onclick=()=>{naming=cows.indexOf(sel);menu();$('nbox').st
 $('nok').onclick=()=>{const v=$('ninput').value.trim();if(v){names[naming]=v;saveNames();nameTag(naming);}$('nbox').style.display='none';$('ninput').blur();};
 $('unname').onclick=()=>{const i=cows.indexOf(sel);delete names[i];saveNames();nameTag(i);menu();};
 
-/* moo, built from sound waves; recordings in moo1-3.mp3 are used if present */
+/* moo, built from sound waves; recordings in assets/moo1-3.mp3 are used if present */
 let au=null,last=-1;
 function moo(){let n;do n=Math.floor(Math.random()*3);while(n==last);last=n;au=au||new AudioContext();au.resume();
 const synth=()=>{const t=au.currentTime,len=[1.3,1.9,1][n],f=[105,88,135][n],o=au.createOscillator(),lfo=au.createOscillator(),lg=au.createGain(),env=au.createGain(),lp=au.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*.8,t);o.frequency.linearRampToValueAtTime(f*1.25,t+len*.35);o.frequency.linearRampToValueAtTime(f*.75,t+len);lfo.frequency.value=5.5;lg.gain.value=f*.025;lfo.connect(lg).connect(o.frequency);
 env.gain.setValueAtTime(.001,t);env.gain.exponentialRampToValueAtTime(.5,t+len*.2);env.gain.exponentialRampToValueAtTime(.001,t+len);lp.type='lowpass';lp.frequency.setValueAtTime(350,t);lp.frequency.linearRampToValueAtTime(1100,t+len*.4);lp.frequency.linearRampToValueAtTime(400,t+len);
 for(const q of [300,750]){const b=au.createBiquadFilter();b.type='bandpass';b.frequency.value=q;b.Q.value=3;o.connect(b).connect(lp);}lp.connect(env).connect(au.destination);o.start(t);lfo.start(t);o.stop(t+len);lfo.stop(t+len);};
-const a=new Audio(`moo${n+1}.mp3`);a.play().catch(synth);}
+const a=new Audio(`assets/moo${n+1}.mp3`);a.play().catch(synth);}
 $('moo').onclick=()=>{moo();const c=sel;c.look=2.5;menu();};
 
 /* call and photo session */
@@ -210,7 +220,7 @@ const LETTERS=[[1,'You received a special message!',"See how beautiful this plac
 [0,'A little cow has brought you a message!','If I had to choose a fvrt place in this entire world, I think I would choose wherever you are without having to think twice']];
 const env=(()=>{const k=document.createElement('canvas');k.width=256;k.height=176;const x=k.getContext('2d');x.fillStyle='#fff6e3';x.fillRect(0,0,256,176);x.strokeStyle='#c98b9b';x.lineWidth=6;x.strokeRect(5,5,246,166);x.beginPath();x.moveTo(5,5);x.lineTo(128,100);x.lineTo(251,5);x.stroke();x.fillStyle='#d5657f';x.font='50px serif';x.textAlign='center';x.fillText('♥',128,116);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(.34,.23),new T.MeshBasicMaterial({map:t,side:T.DoubleSide}));m.visible=false;scene.add(m);return m;})();
 function mail(dt){const L=LETTERS[sent];
-if(!post&&L&&!goal&&!lying&&!act&&$('cm').style.display!='flex'&&!cows.some(o=>o.job&&o.job.type!='call')&&(postIn-=dt)<0){const c=cows[L[0]];cows.forEach(o=>o.job=null);post={c,done:false,told:false};c.tease=null;c.job={type:'post',t:0,here:false,spot:front(3)};}
+if(!post&&L&&!goal&&!lying&&!act&&$('cm').style.display!='flex'&&!cows.some(o=>o.job&&o.job.type!='call')&&!$('intro')&&$('load').style.display=='none'&&(postIn-=dt)<0){const c=cows[L[0]];cows.forEach(o=>o.job=null);post={c,done:false,told:false};c.tease=null;c.job={type:'post',t:0,here:false,spot:front(3)};}
 if(post&&!post.done&&(!post.c.job||post.c.job.type!='post')){post=null;postIn=8;}
 env.visible=!!(post&&!post.done);if(!env.visible)return;const c=post.c,m=contact(c,'mouth'),f=V(Math.sin(c.g.rotation.y),0,Math.cos(c.g.rotation.y));env.position.copy(m).addScaledVector(f,.05).y-=.1;env.rotation.y=c.g.rotation.y;
 if(c.job.here&&!post.told){post.told=true;$('note').style.top='18%';notice(L[1],L[2]);}}
@@ -373,6 +383,7 @@ reach(dt);wear();stirred-=dt;tease(dt);
 flies.forEach(f=>{f.g.visible=night<.4;const u=t*.35+f.ph;f.g.position.set(f.c.x+Math.sin(u)*2,.45+Math.sin(u*3)*.2,f.c.z+Math.cos(u*1.3)*2);f.g.rotation.y=u;f.a.rotation.z=Math.sin(t*16+f.ph)*1.1;f.b.rotation.z=-f.a.rotation.z;});
 birds.forEach((f,i)=>{f.g.visible=night<.5;const u=t*.06+i*.12;f.g.position.set(Math.cos(u)*90,25+i%3*2,-60+Math.sin(u)*50);f.g.rotation.y=-u;f.a.rotation.z=Math.sin(t*5+i)*.6;f.b.rotation.z=-f.a.rotation.z;});
 after(dt);evening(t,dt);lit.forEach(m=>m.opacity=.16+.5*Math.max(night,dusk*.6));lanterns.forEach((g,i)=>g.rotation.z=Math.sin(t*1.3+i*2)*.08);magic(t);ren.render(scene,cam);});
+const introClosed=window.introClosed;await introClosed;await new Promise(r=>setTimeout(r,2500));
 for(let i=0;i<100&&![gtex,bt].every(x=>x.image&&x.image.complete);i++)await new Promise(r=>setTimeout(r,200));
 ren.render(scene,cam);$('pct').textContent='100%';$('fill').style.width='100%';setTimeout(()=>$('load').style.display='none',1400);
 $('load').style.opacity=0;$('load').style.pointerEvents='none';
